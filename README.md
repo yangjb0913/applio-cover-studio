@@ -1,5 +1,8 @@
 # Applio Cover Studio
 
+[![Release](https://github.com/yangjb0913/applio-cover-studio/actions/workflows/release.yml/badge.svg)](https://github.com/yangjb0913/applio-cover-studio/actions/workflows/release.yml)
+[![GitHub release](https://img.shields.io/github/v/release/yangjb0913/applio-cover-studio)](https://github.com/yangjb0913/applio-cover-studio/releases)
+
 一个本地小界面：上传/录制自己的声音 + 上传歌曲 → 一键训练音色并生成翻唱。
 它直接调用本机已经安装好的 Applio 引擎，所有处理都在本地完成。
 
@@ -7,15 +10,23 @@
 > 使用前请先安装并初始化 [Applio](https://github.com/IAHispano/Applio)。
 > 这是一个非官方工具，与 Applio 项目没有隶属关系。
 
-## 启动
+## 启动与下载
 
-**源码版**：双击 `run.bat`，或执行 `python server.py`，浏览器会自动打开
+### 下载 exe
+
+从 [Releases](https://github.com/yangjb0913/applio-cover-studio/releases) 下载最新的
+`ApplioCoverStudio-*-windows.zip`。仓库源码不包含 exe，exe 由 Release 工作流构建。
+
+### 从源码运行
+
+双击 `run.bat`，或执行 `python server.py`，浏览器会自动打开
 `http://127.0.0.1:8765/`。源码版需要 Python 3.10+；实际训练/推理仍然调用
 本机 Applio 的虚拟环境。
 
-**便携 exe 版**：双击 `ApplioCoverStudio.exe`（在 `dist\` 里，或复制到
-Applio 安装目录）。exe 会自动查找 Applio；如果找不到，在 exe 旁边放一个
-`cover_studio.ini`：
+### 使用 exe
+
+双击 `ApplioCoverStudio.exe`（从 Releases 解压，或自己构建）。exe 会自动查找
+Applio；如果找不到，在 exe 旁边放一个 `cover_studio.ini`：
 
 ```ini
 applio_root=D:\Applio
