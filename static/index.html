@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Applio Cover Studio</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0c11;
+    --bg-soft: #0f121a;
+    --card: rgba(20, 24, 34, 0.86);
+    --card-solid: #151a24;
+    --line: rgba(255, 255, 255, 0.09);
+    --line-strong: rgba(255, 255, 255, 0.16);
+    --text: #eef1f7;
+    --muted: #98a1b3;
+    --accent: #7c5cff;
+    --accent-2: #4cc9f0;
+    --ok: #37d399;
+    --warn: #f6c453;
+    --err: #ff6b81;
+    --radius: 18px;
+    font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    background:
+      radial-gradient(1200px 700px at 15% -10%, rgba(124, 92, 255, 0.22), transparent 60%),
+      radial-gradient(900px 600px at 100% 0%, rgba(76, 201, 240, 0.12), transparent 55%),
+      var(--bg);
+  }
+  a { color: var(--accent-2); }
+  button, input, select { font: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: 0.5; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 18px clamp(18px, 4vw, 48px);
+    background: rgba(10, 12, 17, 0.72);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(18px);
+  }
+  .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .logo {
+    width: 42px; height: 42px; flex: 0 0 auto; border-radius: 13px;
+    display: grid; place-items: center; font-size: 22px; color: white;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 8px 24px rgba(124, 92, 255, 0.35);
+  }
+  .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.01em; }
+  .brand p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+  .badge {
+    flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; font-size: 12px;
+    color: var(--muted); border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .badge.ok { color: var(--ok); border-color: rgba(55, 211, 153, 0.32); }
+  .badge.bad { color: var(--err); border-color: rgba(255, 107, 129, 0.32); }
+
+  main {
+    width: min(1180px, 100%);
+    margin: 0 auto;
+    padding: 26px clamp(16px, 4vw, 36px) 80px;
+    display: grid; gap: 18px;
+  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(12px);
+  }
+  #jobCard, #resultCard { scroll-margin-top: 92px; }
+  .card-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 15px; }
+  .card-head h2 { margin: 0; font-size: 15.5px; }
+  .card-head p { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; }
+  .step {
+    width: 27px; height: 27px; flex: 0 0 auto; border-radius: 9px;
+    display: grid; place-items: center; font-size: 13px; font-weight: 700;
+    color: #dcd4ff; background: rgba(124, 92, 255, 0.16);
+    border: 1px solid rgba(124, 92, 255, 0.32);
+  }
+
+  .dropzone {
+    border: 1.5px dashed var(--line-strong); border-radius: 14px;
+    padding: 22px 16px; text-align: center; color: var(--muted);
+    background: rgba(255, 255, 255, 0.02); transition: 0.18s ease;
+    cursor: pointer;
+  }
+  .dropzone:hover, .dropzone.drag {
+    border-color: rgba(124, 92, 255, 0.7);
+    background: rgba(124, 92, 255, 0.08);
+    color: var(--text);
+  }
+  .dropzone strong { display: block; color: var(--text); font-size: 13.5px; margin-bottom: 4px; }
+  .dropzone small { font-size: 12px; }
+  .dropzone .upload-progress { margin-top: 10px; font-size: 12px; color: var(--accent-2); }
+
+  .record-row {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .record-dot { color: var(--err); }
+  .record-time { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12.5px; }
+
+  .btn {
+    border: 1px solid var(--line-strong); background: rgba(255,255,255,0.04);
+    color: var(--text); border-radius: 11px; padding: 9px 14px; font-size: 13px;
+    transition: 0.16s ease;
+  }
+  .btn:hover:not(:disabled) { background: rgba(255,255,255,0.09); }
+  .btn.primary {
+    border: 0; padding: 13px 22px; font-size: 14.5px; font-weight: 650;
+    color: white; border-radius: 13px;
+    background: linear-gradient(135deg, var(--accent), #a278ff 55%, var(--accent-2));
+    box-shadow: 0 10px 30px rgba(124, 92, 255, 0.35);
+  }
+  .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn.danger { color: var(--err); border-color: rgba(255,107,129,0.35); }
+  .btn.ghost { background: transparent; }
+  .link {
+    border: 0; background: none; color: var(--muted); font-size: 12px;
+    text-decoration: underline; padding: 0;
+  }
+  .link:hover { color: var(--text); }
+
+  .take-list, .song-box { display: grid; gap: 8px; margin-top: 12px; }
+  .take {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px;
+    align-items: center; padding: 10px 12px; border-radius: 12px;
+    background: rgba(255, 255, 255, 0.035); border: 1px solid var(--line);
+  }
+  .take-name { font-size: 12.8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .take-dur { color: var(--muted); font-size: 11.5px; }
+  .take audio { grid-column: 1 / -1; width: 100%; height: 30px; }
+  .take .remove {
+    border: 1px solid transparent; background: none; color: var(--muted);
+    font-size: 16px; line-height: 1; padding: 3px 6px; border-radius: 8px;
+  }
+  .take .remove:hover { color: var(--err); background: rgba(255,107,129,0.1); }
+  .meta-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-top: 10px; color: var(--muted); font-size: 12px;
+  }
+  .song-name { font-size: 13px; margin-bottom: 6px; }
+  .song-box audio { width: 100%; height: 34px; }
+
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .field { display: grid; gap: 6px; }
+  .field label { font-size: 12px; color: var(--muted); }
+  .field input, .field select {
+    width: 100%; background: #0e1119; color: var(--text);
+    border: 1px solid var(--line-strong); border-radius: 10px; padding: 9px 11px;
+    font-size: 13px; outline: none;
+  }
+  .field input:focus, .field select:focus { border-color: rgba(124, 92, 255, 0.7); }
+  .field .help { font-size: 11px; color: var(--muted); }
+  .wide { grid-column: 1 / -1; }
+
+  details { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 16px; }
+  summary { cursor: pointer; color: var(--muted); font-size: 12.5px; user-select: none; }
+  summary:hover { color: var(--text); }
+  details[open] summary { margin-bottom: 12px; }
+  .advanced-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
+  .checkbox { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); margin-top: 12px; }
+  .checkbox input { accent-color: var(--accent); }
+
+  .start-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 18px; }
+  .hint { color: var(--muted); font-size: 12px; margin: 12px 0 0; line-height: 1.6; }
+
+  .status-pill {
+    margin-left: auto; padding: 5px 11px; border-radius: 999px; font-size: 11.5px;
+    border: 1px solid var(--line); color: var(--muted); white-space: nowrap;
+  }
+  .status-pill.running { color: var(--accent-2); border-color: rgba(76,201,240,0.35); }
+  .status-pill.done { color: var(--ok); border-color: rgba(55,211,153,0.35); }
+  .status-pill.error { color: var(--err); border-color: rgba(255,107,129,0.35); }
+  .status-pill.cancelled { color: var(--warn); border-color: rgba(246,196,83,0.35); }
+
+  .stage-list { display: grid; gap: 7px; margin: 4px 0 16px; }
+  .stage {
+    display: flex; align-items: center; gap: 10px; font-size: 12.8px;
+    color: var(--muted); padding: 7px 10px; border-radius: 10px;
+  }
+  .stage .dot {
+    width: 20px; height: 20px; flex: 0 0 auto; display: grid; place-items: center;
+    border-radius: 50%; font-size: 11px; border: 1px solid var(--line-strong);
+  }
+  .stage.running { background: rgba(76,201,240,0.07); color: var(--text); }
+  .stage.running .dot { border-color: var(--accent-2); color: var(--accent-2); animation: pulse 1.2s infinite; }
+  .stage.done { color: var(--text); }
+  .stage.done .dot { border-color: rgba(55,211,153,0.5); color: var(--ok); background: rgba(55,211,153,0.1); }
+  .stage.error .dot { border-color: rgba(255,107,129,0.5); color: var(--err); background: rgba(255,107,129,0.1); }
+  @keyframes pulse { 50% { opacity: 0.35; } }
+
+  .progress {
+    height: 10px; border-radius: 999px; overflow: hidden;
+    background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line);
+  }
+  .progress > div {
+    height: 100%; width: 0%; border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width 0.35s ease;
+  }
+  .job-meta { display: flex; justify-content: space-between; gap: 12px; margin-top: 9px; color: var(--muted); font-size: 12px; }
+  .job-message { min-height: 1.2em; }
+  pre.log {
+    margin: 0; padding: 13px; border-radius: 12px;
+    background: #07090e; border: 1px solid var(--line);
+    color: #b9c3d6; font-size: 11.5px; line-height: 1.6;
+    max-height: 240px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+  }
+  .job-actions { margin-top: 12px; display: flex; gap: 10px; }
+
+  .result audio { width: 100%; margin-top: 4px; }
+  .downloads { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .downloads a {
+    display: inline-flex; align-items: center; gap: 6px;
+    text-decoration: none; color: var(--text); font-size: 12.5px;
+    padding: 9px 13px; border-radius: 11px; border: 1px solid var(--line-strong);
+    background: rgba(255,255,255,0.04);
+  }
+  .downloads a:hover { background: rgba(255,255,255,0.09); }
+  .stems { display: grid; gap: 10px; margin-top: 10px; }
+  .stems label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+  .stems audio { width: 100%; height: 32px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 16px);
+    padding: 11px 18px; border-radius: 12px; font-size: 13px;
+    background: #1c2230; border: 1px solid var(--line-strong);
+    color: var(--text); box-shadow: 0 14px 40px rgba(0,0,0,0.45);
+    opacity: 0; pointer-events: none; transition: 0.2s ease; z-index: 50;
+    max-width: min(520px, 90vw); text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.ok { border-color: rgba(55,211,153,0.4); }
+  .toast.err { border-color: rgba(255,107,129,0.45); }
+
+  .empty { color: var(--muted); font-size: 12px; padding: 8px 2px; }
+  .muted { color: var(--muted); }
+  .offline {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    flex-wrap: wrap; padding: 12px 16px; border-radius: 14px;
+    border: 1px solid rgba(255, 107, 129, 0.4);
+    background: rgba(255, 107, 129, 0.1); color: #ffd6dc; font-size: 13px;
+  }
+  .offline[hidden] { display: none; }
+  .offline button {
+    border: 1px solid rgba(255, 107, 129, 0.45); background: transparent;
+    color: #ffd6dc; border-radius: 9px; padding: 7px 12px; font-size: 12px;
+  }
+  .offline button:hover { background: rgba(255, 107, 129, 0.15); }
+  .file-input {
+    position: absolute; width: 1px; height: 1px; opacity: 0;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .pick-row { margin-top: 10px; }
+  .pick-row .btn { font-size: 12px; padding: 7px 13px; }
+  .upload-status {
+    margin-top: 8px; font-size: 12px; color: var(--accent-2);
+    word-break: break-word;
+  }
+  .upload-status.error { color: var(--err); }
+  .upload-status.ok { color: var(--ok); }
+  .upload-status.warn { color: var(--warn); }
+  .footer {
+    display: flex; gap: 8px 22px; flex-wrap: wrap; justify-content: space-between;
+    color: var(--muted); font-size: 11px; padding: 2px 4px 0;
+  }
+  .footer code {
+    font-family: Consolas, "Cascadia Mono", monospace; color: #aeb8ca;
+    word-break: break-all;
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">◈</div>
+    <div>
+      <h1>Applio Cover Studio</h1>
+      <p>上传或录制你的声音 → 上传歌曲 → 一键完成翻唱</p>
+    </div>
+  </div>
+  <span id="connBadge" class="badge">本地运行</span>
+</header>
+
+<main>
+  <div id="offlineBanner" class="offline" hidden>
+    <span>本地服务未连接。请确认 ApplioCoverStudio.exe 的命令行窗口还开着，并使用它新打开的浏览器页面。</span>
+    <button id="reloadPage" type="button">刷新页面</button>
+  </div>
+  <div class="grid">
+    <section class="card">
+      <div class="card-head">
+        <span class="step">1</span>
+        <div>
+          <h2>你的音色素材</h2>
+          <p>干净人声，无伴奏、无混响；建议 5 分钟以上，唱歌素材更好。</p>
+        </div>
+      </div>
+      <div id="takeDrop" class="dropzone" role="button" tabindex="0" aria-label="上传音色素材">
+        <strong>拖入音频，或点击选择</strong>
+        <small>支持常见音频/视频文件，可多选；加密音乐请先转换</small>
+        <div class="pick-row"><label class="btn pick" for="takeInput">添加音色素材</label></div>
+        <div id="takeUploadProgress" class="upload-progress" hidden></div>
+      </div>
+      <input id="takeInput" type="file" class="file-input" multiple>
+      <div id="takeStatus" class="upload-status" hidden></div>
+
+      <div class="record-row">
+        <button id="recordBtn" class="btn"><span class="record-dot">●</span> 开始录音</button>
+        <button id="recordStop" class="btn" hidden>■ 停止并保存</button>
+        <span id="recordTime" class="record-time" hidden>00:00</span>
+        <span id="recordHint" class="muted" style="font-size:12px">使用麦克风实时录制</span>
+      </div>
+
+      <div id="takeList" class="take-list"></div>
+      <div class="meta-row">
+        <span id="takeSummary">还没有素材</span>
+        <button id="clearTakes" class="link">清空全部</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="step">2</span>
+        <div>
+          <h2>要翻唱的歌曲</h2>
+          <p>上传带人声的完整歌曲，系统会自动分离人声和伴奏。</p>
+        </div>
+      </div>
+      <div id="songDrop" class="dropzone" role="button" tabindex="0" aria-label="上传翻唱歌曲">
+        <strong>拖入歌曲，或点击选择</strong>
+        <small>支持常见音频/视频文件；歌曲请传到本区域，不要传到上面的素材区</small>
+        <div class="pick-row"><label class="btn pick" for="songInput">选择歌曲文件</label></div>
+        <div id="songUploadProgress" class="upload-progress" hidden></div>
+      </div>
+      <input id="songInput" type="file" class="file-input">
+      <div id="songStatus" class="upload-status" hidden></div>
+      <div id="songBox" class="song-box"></div>
+      <div class="meta-row">
+        <span id="songSummary" class="muted">还没有歌曲</span>
+        <button id="clearSong" class="link" hidden>移除歌曲</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <span class="step">3</span>
+      <div>
+        <h2>一键生成</h2>
+        <p>没有现成模型时会先训练音色，训练完成后自动分离、转换、混音。</p>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="voiceName">音色名称</label>
+        <input id="voiceName" type="text" value="my_voice" maxlength="40" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="reuseModel">使用音色</label>
+        <select id="reuseModel">
+          <option value="">训练新音色</option>
+        </select>
+        <span class="help">已有模型可直接用于新歌曲</span>
+      </div>
+      <div class="field">
+        <label for="pitch">音高（半音）</label>
+        <input id="pitch" type="number" value="0" min="-24" max="24" step="1">
+        <span class="help">同性别 0；男声原唱→女声 +12，反之 -12</span>
+      </div>
+    </div>
+
+    <details>
+      <summary>高级设置</summary>
+      <div class="advanced-grid">
+        <div class="field">
+          <label for="sampleRate">采样率</label>
+          <select id="sampleRate">
+            <option value="40000" selected>40k（推荐）</option>
+            <option value="32000">32k（更快）</option>
+            <option value="48000">48k</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="epochs">训练轮数</label>
+          <input id="epochs" type="number" value="120" min="1" max="2000" step="10">
+          <span class="help">先 100 左右试听；追求质量可 200–300</span>
+        </div>
+        <div class="field">
+          <label for="batchSize">批处理大小</label>
+          <select id="batchSize">
+            <option value="2">2（显存小）</option>
+            <option value="4" selected>4（6GB 推荐）</option>
+            <option value="6">6（8GB+）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="indexRate">特征检索比例</label>
+          <input id="indexRate" type="number" value="0.75" min="0" max="1" step="0.05">
+        </div>
+        <div class="field">
+          <label for="vocalDb">人声音量（dB）</label>
+          <input id="vocalDb" type="number" value="0" min="-24" max="24" step="1">
+        </div>
+        <div class="field">
+          <label for="instDb">伴奏音量（dB）</label>
+          <input id="instDb" type="number" value="0" min="-24" max="24" step="1">
+        </div>
+      </div>
+      <label class="checkbox">
+        <input id="checkpointing" type="checkbox">
+        显存不足优化（梯度检查点，训练更慢但更省显存）
+      </label>
+    </details>
+
+    <div class="start-row">
+      <button id="startBtn" class="btn primary">一键生成翻唱</button>
+      <span id="startHint" class="muted" style="font-size:12px"></span>
+    </div>
+    <p class="hint">
+      首次训练通常需要数小时（取决于素材量、轮数和显卡），可先用 100 轮左右试听。
+      训练时请关闭 Applio 主程序/实时变声，避免抢占显存。任务在后台运行：可以关闭浏览器，
+      但不要关闭启动 Cover Studio 的命令行窗口。
+    </p>
+  </section>
+
+  <section id="jobCard" class="card" hidden>
+    <div class="card-head">
+      <div>
+        <h2>任务进度</h2>
+        <p id="jobVoice"></p>
+      </div>
+      <span id="statusPill" class="status-pill">等待中</span>
+    </div>
+    <div id="stageList" class="stage-list"></div>
+    <div class="progress"><div id="progressBar"></div></div>
+    <div class="job-meta">
+      <span id="jobMessage" class="job-message"></span>
+      <span id="jobElapsed"></span>
+    </div>
+    <details>
+      <summary>运行日志</summary>
+      <pre id="log" class="log"></pre>
+    </details>
+    <div class="job-actions">
+      <button id="cancelBtn" class="btn danger">取消任务</button>
+    </div>
+  </section>
+
+  <section id="resultCard" class="card" hidden>
+    <div class="card-head">
+      <div>
+        <h2>生成结果</h2>
+        <p id="resultHint">试听或下载你的翻唱。</p>
+      </div>
+    </div>
+    <div class="result">
+      <audio id="coverPlayer" controls preload="metadata"></audio>
+    </div>
+    <div class="downloads">
+      <a id="dlWav" download>⬇ 下载 WAV</a>
+      <a id="dlMp3" download hidden>⬇ 下载 MP3</a>
+    </div>
+    <details>
+      <summary>分轨试听（转换后的人声 / 原始人声 / 伴奏）</summary>
+      <div class="stems">
+        <div><label>转换后的人声</label><audio id="convertedPlayer" controls preload="none"></audio></div>
+        <div><label>分离出的原始人声</label><audio id="vocalsPlayer" controls preload="none"></audio></div>
+        <div><label>分离出的伴奏</label><audio id="instrumentalPlayer" controls preload="none"></audio></div>
+      </div>
+    </details>
+  </section>
+
+  <footer class="footer">
+    <span>服务：<code id="serverOrigin"></code></span>
+    <span>数据目录：<code id="serverDataDir"></code></span>
+  </footer>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const state = {
+    data: null,
+    connected: false,
+    uploading: 0,
+    settingsApplied: false,
+    modelsKey: "",
+    takesKey: "",
+    songKey: "",
+    lastFinished: "",
+    recordedAt: 0,
+    pollTimer: null,
+  };
+
+  let recorder = null;
+  let recChunks = [];
+  let recTimer = null;
+  let recMime = "";
+  let recStream = null;
+
+  const fmtTime = (seconds) => {
+    const total = Math.max(0, Math.round(Number(seconds) || 0));
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  };
+
+  const fmtLong = (seconds) => {
+    const total = Math.max(0, Math.round(Number(seconds) || 0));
+    if (total < 60) return `${total} 秒`;
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return s ? `${m} 分 ${s} 秒` : `${m} 分钟`;
+  };
+
+  let toastTimer = null;
+  const toast = (message, kind = "") => {
+    const el = $("toast");
+    el.textContent = message;
+    el.className = `toast show ${kind}`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = "toast"; }, 3600);
+  };
+
+  const api = async (path, options = {}) => {
+    const response = await fetch(path, options);
+    let data = {};
+    try { data = await response.json(); } catch (_) { /* ignore */ }
+    if (!response.ok) throw new Error(data.error || response.statusText);
+    return data;
+  };
+
+  const upload = (path, formData, onProgress) => new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", path);
+    xhr.timeout = 300000;
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && onProgress) {
+        onProgress(Math.round((event.loaded / event.total) * 100));
+      }
+    };
+    xhr.onload = () => {
+      let data = {};
+      try { data = JSON.parse(xhr.responseText); } catch (_) { /* ignore */ }
+      if (xhr.status >= 200 && xhr.status < 300) resolve(data);
+      else if (xhr.status === 0) {
+        reject(new Error("无法连接本地服务：请确认 ApplioCoverStudio.exe 还在运行，并使用它打开的页面。"));
+      } else reject(new Error(data.error || `上传失败（${xhr.status}）`));
+    };
+    xhr.onerror = () => reject(new Error("无法连接本地服务：请确认 ApplioCoverStudio.exe 还在运行，并使用它打开的页面。"));
+    xhr.ontimeout = () => reject(new Error("上传超时：文件可能太大或服务没有响应，请重试。"));
+    xhr.send(formData);
+  });
+
+  const setBusy = (busy) => {
+    state.uploading = Math.max(0, state.uploading + (busy ? 1 : -1));
+    renderStartState();
+  };
+
+  // ---------------------------------------------------------------- takes --
+  const renderTakes = (takes) => {
+    const list = $("takeList");
+    list.textContent = "";
+    if (!takes.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "还没有素材。录几段清唱或朗读，效果会更好。";
+      list.appendChild(empty);
+    }
+    takes.forEach((take) => {
+      const row = document.createElement("div");
+      row.className = "take";
+
+      const info = document.createElement("div");
+      const name = document.createElement("div");
+      name.className = "take-name";
+      name.textContent = take.name || "录音";
+      const dur = document.createElement("div");
+      dur.className = "take-dur";
+      dur.textContent = fmtTime(take.duration);
+      info.append(name, dur);
+
+      const remove = document.createElement("button");
+      remove.className = "remove";
+      remove.title = "删除这段素材";
+      remove.textContent = "✕";
+      remove.onclick = async () => {
+        if (!confirm(`删除「${take.name}」？`)) return;
+        try {
+          await api(`/api/take/${take.id}`, { method: "DELETE" });
+          toast("已删除");
+          refresh();
+        } catch (error) { toast(error.message, "err"); }
+      };
+
+      const audio = document.createElement("audio");
+      audio.controls = true;
+      audio.preload = "none";
+      audio.src = `/api/take/${take.id}`;
+
+      row.append(info, remove, audio);
+      list.appendChild(row);
+    });
+
+    const total = takes.reduce((sum, take) => sum + (Number(take.duration) || 0), 0);
+    $("takeSummary").textContent = takes.length
+      ? `${takes.length} 段 · ${fmtLong(total)}`
+      : "还没有素材";
+  };
+
+  const renderSong = (song) => {
+    const box = $("songBox");
+    box.textContent = "";
+    $("clearSong").hidden = !song;
+    if (!song) {
+      $("songSummary").textContent = "还没有歌曲";
+      return;
+    }
+    const name = document.createElement("div");
+    name.className = "song-name";
+    name.textContent = `${song.name} · ${fmtTime(song.duration)}`;
+    const audio = document.createElement("audio");
+    audio.controls = true;
+    audio.preload = "metadata";
+    audio.src = "/api/song/audio";
+    box.append(name, audio);
+    $("songSummary").textContent = `已选择 · ${fmtLong(song.duration)}`;
+  };
+
+  // ------------------------------------------------------------- recording --
+  const pickMime = () => {
+    if (!window.MediaRecorder) return "";
+    const types = [
+      "audio/webm;codecs=opus",
+      "audio/webm",
+      "audio/ogg;codecs=opus",
+      "audio/mp4",
+    ];
+    return types.find((type) => MediaRecorder.isTypeSupported(type)) || "";
+  };
+
+  const startRecording = async () => {
+    if (recorder) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      toast("当前浏览器不支持录音，请改用上传音频。", "err");
+      return;
+    }
+    try {
+      recStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+        },
+      });
+      recMime = pickMime();
+      recorder = recMime
+        ? new MediaRecorder(recStream, { mimeType: recMime })
+        : new MediaRecorder(recStream);
+      recChunks = [];
+      recorder.ondataavailable = (event) => {
+        if (event.data && event.data.size) recChunks.push(event.data);
+      };
+      recorder.onstop = () => finishRecording();
+      recorder.start(250);
+      state.recordedAt = Date.now();
+      $("recordBtn").hidden = true;
+      $("recordStop").hidden = false;
+      $("recordTime").hidden = false;
+      $("recordHint").textContent = "正在录音…";
+      recTimer = setInterval(() => {
+        $("recordTime").textContent = fmtTime((Date.now() - state.recordedAt) / 1000);
+      }, 200);
+      renderStartState();
+    } catch (error) {
+      toast(`无法访问麦克风：${error.message}`, "err");
+      recStream = null;
+      recorder = null;
+    }
+  };
+
+  const stopRecording = () => {
+    if (recorder && recorder.state !== "inactive") recorder.stop();
+  };
+
+  const finishRecording = async () => {
+    clearInterval(recTimer);
+    recTimer = null;
+    if (recStream) {
+      recStream.getTracks().forEach((track) => track.stop());
+      recStream = null;
+    }
+    recorder = null;
+    $("recordBtn").hidden = false;
+    $("recordStop").hidden = true;
+    $("recordHint").textContent = "使用麦克风实时录制";
+    const elapsed = (Date.now() - state.recordedAt) / 1000;
+    $("recordTime").hidden = true;
+    if (!recChunks.length || elapsed < 1) {
+      toast("录音太短，没有保存。", "err");
+      recChunks = [];
+      return;
+    }
+    const type = recMime || "audio/webm";
+    const ext = type.includes("mp4") ? "mp4" : type.includes("ogg") ? "ogg" : "webm";
+    const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
+    const file = new File([new Blob(recChunks, { type })], `recording-${stamp}.${ext}`, { type });
+    recChunks = [];
+    setBusy(true);
+    $("recordHint").textContent = "正在保存录音…";
+    try {
+      const form = new FormData();
+      form.append("file", file, file.name);
+      await upload("/api/upload/recording", form);
+      toast("录音已保存", "ok");
+      refresh();
+    } catch (error) {
+      toast(error.message, "err");
+    } finally {
+      setBusy(false);
+      $("recordHint").textContent = "使用麦克风实时录制";
+    }
+  };
+
+  // --------------------------------------------------------------- uploads --
+  const uploadTakes = async (files) => {
+    if (!files || !files.length) return;
+    const form = new FormData();
+    Array.from(files).forEach((file) => form.append("files", file, file.name));
+    setBusy(true);
+    const progress = $("takeUploadProgress");
+    const status = $("takeStatus");
+    progress.hidden = false;
+    progress.textContent = "上传中 0%";
+    status.hidden = false;
+    status.className = "upload-status";
+    status.textContent = `正在上传 ${files.length} 个文件…`;
+    try {
+      const data = await upload("/api/upload/training", form, (percent) => {
+        progress.textContent = `上传中 ${percent}%`;
+        status.textContent = `正在上传 ${files.length} 个文件… ${percent}%`;
+      });
+      progress.textContent = "正在转码…";
+      const added = data.takes || [];
+      const longTake = added.find((take) => Number(take.duration) > 300);
+      if (longTake) {
+        status.className = "upload-status warn";
+        status.textContent =
+          `已添加 ${added.length} 段素材，其中一段约 ${Math.round(Number(longTake.duration) / 60)} 分钟。` +
+          "如果这是要翻唱的歌曲，请上传到下方“要翻唱的歌曲”区域。";
+        toast("这段音频较长：如果要翻唱它，请上传到下方歌曲区域", "err");
+      } else {
+        status.className = "upload-status ok";
+        status.textContent = `已添加 ${added.length} 段素材。`;
+        toast("素材已添加", "ok");
+      }
+      refresh();
+    } catch (error) {
+      status.className = "upload-status error";
+      status.textContent = `上传失败：${error.message}`;
+      toast(error.message, "err");
+    } finally {
+      progress.hidden = true;
+      progress.textContent = "";
+      setBusy(false);
+    }
+  };
+
+  const uploadSong = async (file) => {
+    if (!file) return;
+    const form = new FormData();
+    form.append("file", file, file.name);
+    setBusy(true);
+    const progress = $("songUploadProgress");
+    const status = $("songStatus");
+    progress.hidden = false;
+    progress.textContent = "上传中 0%";
+    status.hidden = false;
+    status.className = "upload-status";
+    status.textContent = `正在上传：${file.name}`;
+    try {
+      const data = await upload("/api/upload/song", form, (percent) => {
+        progress.textContent = `上传中 ${percent}%`;
+        status.textContent = `正在上传：${file.name}（${percent}%）`;
+      });
+      progress.textContent = "正在转码…";
+      status.className = "upload-status ok";
+      status.textContent = `已上传：${(data.song && data.song.name) || file.name}`;
+      toast("歌曲已添加", "ok");
+      refresh();
+    } catch (error) {
+      status.className = "upload-status error";
+      status.textContent = `上传失败：${error.message}`;
+      toast(error.message, "err");
+    } finally {
+      progress.hidden = true;
+      progress.textContent = "";
+      setBusy(false);
+    }
+  };
+
+  const bindDrop = (zone, input, handler, multiple) => {
+    zone.addEventListener("click", (event) => {
+      if (event.target.closest("label")) return;
+      input.click();
+    });
+    zone.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        input.click();
+      }
+    });
+    input.addEventListener("change", () => {
+      const files = input.files;
+      if (files && files.length) {
+        handler(multiple ? files : files[0]);
+      }
+      input.value = "";
+    });
+    ["dragenter", "dragover"].forEach((event) => {
+      zone.addEventListener(event, (e) => {
+        e.preventDefault();
+        zone.classList.add("drag");
+      });
+    });
+    ["dragleave", "drop"].forEach((event) => {
+      zone.addEventListener(event, (e) => {
+        e.preventDefault();
+        zone.classList.remove("drag");
+      });
+    });
+    zone.addEventListener("drop", (e) => {
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files.length) handler(multiple ? files : files[0]);
+    });
+  };
+
+  // -------------------------------------------------------------- rendering --
+  const renderModels = (models) => {
+    const select = $("reuseModel");
+    const key = models.map((model) => `${model.id}:${model.mtime}`).join("|");
+    if (key === state.modelsKey) return;
+    state.modelsKey = key;
+    const current = select.value;
+    select.textContent = "";
+    const none = document.createElement("option");
+    none.value = "";
+    none.textContent = "训练新音色";
+    select.appendChild(none);
+    models.forEach((model) => {
+      const option = document.createElement("option");
+      option.value = model.id;
+      option.textContent = `${model.name}${model.index ? "（含索引）" : ""}`;
+      select.appendChild(option);
+    });
+    if (models.some((model) => model.id === current)) select.value = current;
+    updateReuseUi();
+  };
+
+  const updateReuseUi = () => {
+    const reuse = $("reuseModel").value;
+    $("voiceName").disabled = Boolean(reuse);
+    $("startBtn").textContent = reuse ? "用此音色生成翻唱" : "一键生成翻唱";
+    renderStartState();
+  };
+
+  const renderStages = (stages) => {
+    const list = $("stageList");
+    list.textContent = "";
+    stages.forEach((stage) => {
+      const row = document.createElement("div");
+      row.className = `stage ${stage.status}`;
+      const dot = document.createElement("span");
+      dot.className = "dot";
+      dot.textContent = stage.status === "done" ? "✓"
+        : stage.status === "running" ? "◌"
+        : stage.status === "error" ? "✕" : "○";
+      const label = document.createElement("span");
+      label.textContent = stage.label;
+      row.append(dot, label);
+      list.appendChild(row);
+    });
+  };
+
+  const recordingActive = () => Boolean(recorder && recorder.state === "recording");
+
+  const renderStartState = () => {
+    const data = state.data;
+    const running = data && data.status === "running";
+    const reuse = $("reuseModel").value;
+    const hasTakes = data && data.takes && data.takes.length > 0;
+    const hasSong = data && data.song;
+    const busy = state.uploading > 0 || recordingActive();
+    const ready = hasSong && (reuse || hasTakes) && !running && !busy;
+    $("startBtn").disabled = !ready;
+    if (running) {
+      $("startHint").textContent = "任务正在运行…";
+    } else if (!hasSong) {
+      $("startHint").textContent = "请先上传歌曲";
+    } else if (!reuse && !hasTakes) {
+      $("startHint").textContent = "请先上传或录制声音素材";
+    } else if (busy) {
+      $("startHint").textContent = "正在处理文件…";
+    } else {
+      $("startHint").textContent = reuse ? "将直接生成翻唱" : "将先训练音色，再自动翻唱";
+    }
+    $("recordBtn").disabled = running || state.uploading > 0;
+    $("takeInput").disabled = running;
+    $("songInput").disabled = running;
+  };
+
+  const applySettings = (settings) => {
+    if (state.settingsApplied || !settings) return;
+    const keys = ["sampleRate", "epochs", "batchSize", "indexRate", "vocalDb", "instDb"];
+    const pairs = {
+      sampleRate: "sample_rate",
+      epochs: "epochs",
+      batchSize: "batch_size",
+      indexRate: "index_rate",
+      vocalDb: "vocal_db",
+      instDb: "inst_db",
+    };
+    let applied = false;
+    keys.forEach((id) => {
+      const value = settings[pairs[id]];
+      if (value !== undefined && value !== null) {
+        $(id).value = value;
+        applied = true;
+      }
+    });
+    if (applied) state.settingsApplied = true;
+  };
+
+  const render = (data) => {
+    state.data = data;
+    const status = data.status;
+    const running = status === "running";
+    $("connBadge").textContent = "本地运行";
+    $("connBadge").className = "badge ok";
+    $("serverOrigin").textContent = location.origin;
+    if (data.server) {
+      $("serverDataDir").textContent = data.server.data_dir || "";
+    }
+
+    const takesKey = JSON.stringify((data.takes || []).map((take) => [take.id, take.name, take.duration]));
+    if (takesKey !== state.takesKey) {
+      state.takesKey = takesKey;
+      renderTakes(data.takes || []);
+    }
+    const songKey = data.song ? `${data.song.id}:${data.song.name}` : "";
+    if (songKey !== state.songKey) {
+      state.songKey = songKey;
+      renderSong(data.song);
+    }
+    renderModels(data.models || []);
+    applySettings(data.settings);
+    updateReuseUi();
+
+    const jobVisible = running || (data.stages && data.stages.length > 0);
+    $("jobCard").hidden = !jobVisible;
+    if (jobVisible) {
+      $("jobVoice").textContent = data.voice ? `音色：${data.voice}` : "";
+      const pill = $("statusPill");
+      const labels = {
+        running: "进行中",
+        done: "已完成",
+        error: "失败",
+        cancelled: "已取消",
+        idle: "等待中",
+      };
+      pill.textContent = labels[status] || status;
+      pill.className = `status-pill ${status}`;
+      renderStages(data.stages || []);
+      $("progressBar").style.width = `${Number(data.progress) || 0}%`;
+      $("jobMessage").textContent = data.error || data.message || "";
+      $("cancelBtn").hidden = !running;
+      if (running && data.started) {
+        const elapsed = (Date.now() - Date.parse(data.started)) / 1000;
+        $("jobElapsed").textContent = `已运行 ${fmtLong(elapsed)}`;
+      } else if (data.finished) {
+        $("jobElapsed").textContent = `完成于 ${new Date(data.finished).toLocaleTimeString("zh-CN")}`;
+      } else {
+        $("jobElapsed").textContent = "";
+      }
+      const log = $("log");
+      const nearBottom = log.scrollTop + log.clientHeight >= log.scrollHeight - 48;
+      log.textContent = (data.log || []).join("\n");
+      if (nearBottom) log.scrollTop = log.scrollHeight;
+    }
+
+    const outputs = data.outputs || {};
+    const hasCover = Boolean(outputs.cover_wav);
+    $("resultCard").hidden = !hasCover;
+    if (hasCover) {
+      const coverUrl = `/api/output/${outputs.cover_wav}`;
+      if ($("coverPlayer").getAttribute("src") !== coverUrl) {
+        $("coverPlayer").src = coverUrl;
+      }
+      $("dlWav").href = `${coverUrl}?download=1`;
+      $("dlWav").setAttribute("download", "cover.wav");
+      const mp3 = outputs.cover_mp3;
+      $("dlMp3").hidden = !mp3;
+      if (mp3) {
+        $("dlMp3").href = `/api/output/${mp3}?download=1`;
+        $("dlMp3").setAttribute("download", "cover.mp3");
+      }
+      const wire = (id, key) => {
+        const value = outputs[key];
+        const player = $(id);
+        if (value) {
+          const url = `/api/output/${value}`;
+          if (player.getAttribute("src") !== url) player.src = url;
+        } else {
+          player.removeAttribute("src");
+        }
+      };
+      wire("convertedPlayer", "converted");
+      wire("vocalsPlayer", "vocals");
+      wire("instrumentalPlayer", "instrumental");
+      if (data.finished && data.finished !== state.lastFinished) {
+        state.lastFinished = data.finished;
+        setTimeout(() => $("resultCard").scrollIntoView({ behavior: "smooth", block: "center" }), 150);
+        toast("翻唱已生成！", "ok");
+      }
+    }
+    renderStartState();
+  };
+
+  // ---------------------------------------------------------------- actions --
+  const refresh = async () => {
+    try {
+      const data = await api("/api/state");
+      state.connected = true;
+      $("offlineBanner").hidden = true;
+      render(data);
+    } catch (error) {
+      state.connected = false;
+      $("connBadge").textContent = "未连接";
+      $("connBadge").className = "badge bad";
+      $("offlineBanner").hidden = false;
+    } finally {
+      clearTimeout(state.pollTimer);
+      state.pollTimer = setTimeout(refresh, 1200);
+    }
+  };
+
+  const startJob = async () => {
+    const payload = {
+      voice: $("voiceName").value.trim(),
+      reuse: $("reuseModel").value,
+      sample_rate: Number($("sampleRate").value),
+      epochs: Number($("epochs").value),
+      batch_size: Number($("batchSize").value),
+      pitch: Number($("pitch").value),
+      index_rate: Number($("indexRate").value),
+      vocal_db: Number($("vocalDb").value),
+      inst_db: Number($("instDb").value),
+      checkpointing: $("checkpointing").checked,
+    };
+    if (!payload.reuse && !payload.voice) {
+      toast("请填写音色名称", "err");
+      return;
+    }
+    $("startBtn").disabled = true;
+    try {
+      await api("/api/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      toast("任务已开始", "ok");
+      $("jobCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      refresh();
+    } catch (error) {
+      toast(error.message, "err");
+      $("startBtn").disabled = false;
+    }
+  };
+
+  const cancelJob = async () => {
+    if (!confirm("确定取消当前任务？已完成的训练阶段会保留。")) return;
+    try {
+      await api("/api/cancel", { method: "POST", body: "{}" });
+      toast("正在取消…");
+    } catch (error) {
+      toast(error.message, "err");
+    }
+  };
+
+  const clearTakes = async () => {
+    if (!confirm("清空全部音色素材？已训练的模型不会被删除。")) return;
+    try {
+      await api("/api/clear/takes", { method: "POST", body: "{}" });
+      toast("素材已清空");
+      refresh();
+    } catch (error) { toast(error.message, "err"); }
+  };
+
+  const clearSong = async () => {
+    try {
+      await api("/api/clear/song", { method: "POST", body: "{}" });
+      $("songStatus").hidden = true;
+      toast("已移除歌曲");
+      refresh();
+    } catch (error) { toast(error.message, "err"); }
+  };
+
+  // ------------------------------------------------------------------ init --
+  bindDrop($("takeDrop"), $("takeInput"), (files) => uploadTakes(files), true);
+  bindDrop($("songDrop"), $("songInput"), (file) => uploadSong(file), false);
+  $("recordBtn").onclick = startRecording;
+  $("recordStop").onclick = stopRecording;
+  $("clearTakes").onclick = clearTakes;
+  $("clearSong").onclick = clearSong;
+  $("startBtn").onclick = startJob;
+  $("cancelBtn").onclick = cancelJob;
+  $("reuseModel").onchange = updateReuseUi;
+  $("reloadPage").onclick = () => location.reload();
+
+  window.addEventListener("beforeunload", (event) => {
+    if (state.data && state.data.status === "running") {
+      event.preventDefault();
+      event.returnValue = "任务仍在运行，确定离开？";
+    }
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>

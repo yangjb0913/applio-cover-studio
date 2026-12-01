@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.spec
+.venv/
+venv/
+env/
+
+# Build output
+build/
+dist/
+
+# Runtime data (uploads, songs, work files)
+data/
+*.log
+
+# Local machine configuration
+cover_studio.ini
+config.ini
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

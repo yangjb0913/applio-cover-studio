@@ -1,0 +1,8 @@
+# 把本文件改名为 cover_studio.ini 后生效。
+
+# 如果程序自动找不到 Applio，取消下一行注释并改成你的安装目录。
+# applio_root=D:\Applio
+
+# 素材和临时文件目录。默认放在 %LOCALAPPDATA%\ApplioCoverStudio\data。
+# 改成其他盘可以避免占用 C 盘空间（目录会自动创建）。
+# data_dir=D:\ApplioCoverData
